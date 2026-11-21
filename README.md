@@ -1,10 +1,10 @@
 # snout_oauth
 
-An OAuth validator for Postgres 18. With it, a person signs in to the database itself (psql, a
+An OAuth validator for Postgres 18 and 19. With it, a person signs in to the database itself (psql, a
 migration script, anything on libpq 18) as themselves, with a short-lived token from an issuer,
 instead of with a role password that is shared and never expires. A Postgres library written in
 Rust with [pgrx](https://github.com/pgcentralfoundation/pgrx), built to run in every SnoutData
-Cloud project on Postgres 18.
+Cloud project on Postgres 18 or 19.
 
 Postgres 18 added the `oauth` authentication method: the client fetches a bearer token from an
 issuer (libpq runs the device flow: it prints a URL and a code, the person approves in a browser)
@@ -199,8 +199,8 @@ does (SCRAM's key derivation is deliberately slow); what costs the person time i
 
 ## Building and testing
 
-Postgres 18 only. Everything runs in the crate's own container (`container/Containerfile`: Rust,
-cargo-pgrx and a Postgres 18 built with assertions), so nothing depends on the machine it runs from.
+Postgres 18 and 19 (the validator interface is new in 18). Everything runs in the crate's own
+container (`container/Containerfile`: Rust, cargo-pgrx and Postgres 18 and 19 built with assertions), so nothing depends on the machine it runs from.
 
 ```sh
 bash scripts/dev.sh cargo pgrx test pg18                  # unit tests and the in-server tests

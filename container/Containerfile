@@ -9,7 +9,7 @@
 # exactly.
 FROM docker.io/library/rust:1.98.1-bookworm
 
-ARG PGRX_VERSION=0.19.2
+ARG PGRX_VERSION=0.19.4
 ARG CARGO_DENY_VERSION=0.20.2
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -30,6 +30,21 @@ RUN cargo install --locked cargo-pgrx --version "${PGRX_VERSION}" \
 
 # Downloads and compiles Postgres 18 into ~/.pgrx with --enable-cassert.
 RUN cargo pgrx init --pg18 download
+
+# And Postgres 19, in its own layer so 18's build above is reused.
+# Postgres 19 is built here rather than by `init --pg19 download`: pgrx 0.19.4 predates 19.0 and
+# downloads 19rc2. Configured the way pgrx configures its own downloads (debug, cassert).
+ARG PG19_VERSION=19.0
+RUN set -eu; \
+	cd /tmp; \
+	curl -fsSL "https://ftp.postgresql.org/pub/source/v${PG19_VERSION}/postgresql-${PG19_VERSION}.tar.bz2" | tar xj; \
+	cd "postgresql-${PG19_VERSION}"; \
+	./configure --prefix="$HOME/.pgrx/${PG19_VERSION}/pgrx-install" --with-pgport=28819 --enable-debug --enable-cassert >/dev/null; \
+	make -s -j"$(nproc)" world-bin >/dev/null; \
+	make -s install-world-bin >/dev/null; \
+	cd /tmp; rm -rf "postgresql-${PG19_VERSION}"; \
+	cargo pgrx init --pg18 "$(ls -d ~/.pgrx/18.*/pgrx-install/bin)/pg_config" \
+		--pg19 "$HOME/.pgrx/${PG19_VERSION}/pgrx-install/bin/pg_config"
 
 RUN rustup component add clippy rustfmt
 

@@ -8,7 +8,7 @@
 
 [package]
 name = "snout_oauth"
-description = "snout_oauth: a Postgres 18 OAuth validator that checks signed database tokens against a key file."
+description = "snout_oauth: an OAuth validator for Postgres 18 and 19 that checks signed database tokens against a key file."
 version = "0.1.0"
 edition = "2024"
 license = "Apache-2.0"
@@ -22,11 +22,12 @@ crate-type = ["cdylib", "lib"]
 [features]
 default = ["pg18"]
 pg18 = ["pgrx/pg18", "pgrx-tests/pg18"]
+pg19 = ["pgrx/pg19", "pgrx-tests/pg19"]
 pg_test = []
 
 [dependencies]
 # Pinned exactly, with cargo-pgrx in container/Containerfile: the two must match.
-pgrx = "=0.19.2"
+pgrx = "=0.19.4"
 # ES256 verification, as snout-auth verifies other issuers' tokens (auth/src/oidc.rs).
 ring = "0.17"
 base64 = "0.22"
@@ -34,7 +35,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 [dev-dependencies]
-pgrx-tests = "=0.19.2"
+pgrx-tests = "=0.19.4"
 
 [lints.rust]
 # `unsafe` is denied everywhere except the Postgres boundary. This crate IS that boundary (the

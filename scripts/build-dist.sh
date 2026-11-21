@@ -19,7 +19,7 @@ major="${2:?the Postgres major}"
 src="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 case "$major" in
-	18) ;;
+	18 | 19) ;;
 	*) echo "snout_oauth is an OAuth validator, an interface Postgres 18 introduced; there is no build for $major" >&2; exit 2 ;;
 esac
 
