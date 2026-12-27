@@ -96,7 +96,7 @@ oauth() {
 	case "$out" in *" as oauth:"*) got=admitted ;; esac
 	local logged
 	logged="$(since | grep -o 'snout_oauth: refused.*' | head -1)"
-	if [ "$expect" = refused ] && [ -n "$why" ] && ! printf '%s' "$logged" | grep -qF -- "$why"; then
+	if [ "$expect" = refused ] && [ -n "$why" ] && ! grep -qF -- "$why" <<< "$logged"; then
 		got="refused-without-the-reason"
 	fi
 	if [ "$named" = no ] && since | grep -q 'connection authenticated: identity='; then
